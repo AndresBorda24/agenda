@@ -60,10 +60,8 @@ export default () => ({
             autorizacion: Alpine.store('agenda').files.auto
         };
 
-        console.log(fields);
         const body = new FormData;
-
-        Object.keys(fields).forEach(k => body.append(k, fields[k]));
+        Object.keys(fields).forEach(k => body.append(k, fields[k] ?? ''));
 
         return body;
     },

@@ -13,7 +13,10 @@ autocomplete="off">
     </div>
   </div>
 
-  <div class="d-flex justify-content-between bg-blue-700 p-2">
+  <div class="d-flex flex-col justify-content-between bg-blue-700 p-2 gap-2">
+    <span class="text-white/70 text-xs text-center">
+      Al continuar con el registro, <span class="text-white">reconoce y acepta</span> nuestra política de tratamiento de datos.
+    </span>
     <button
     type="submit"
     class="btn btn-warning btn-sm m-auto d-block">
