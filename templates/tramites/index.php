@@ -54,7 +54,7 @@
       </p>
       <img
         class="block m-auto"
-        src="/img/logo-pasarela.svg"
+        src="/img/Logo-AvalPay.gif"
         alt="Logo Pasarela de Pagos"
       >
     </div>

@@ -7,7 +7,7 @@
   <div class="rounded bg-white p-6 shadow mb-7 mx-auto max-w-lg">
     <header class="!mb-4">
       <img
-        src="<?= $this->asset("/img/logo-gou.webp") ?>"
+        src="<?= $this->asset("/img/Logo-AvalPay.gif") ?>"
         alt="logo-gou"
         class="object-fit-contain d-block mx-auto"
       >
