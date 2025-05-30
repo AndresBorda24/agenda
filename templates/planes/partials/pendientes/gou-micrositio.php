@@ -8,16 +8,16 @@
     <header class="!mb-4">
       <img
         src="<?= $this->asset("/img/Logo-AvalPay.gif") ?>"
-        alt="logo-gou"
+        alt="logo-avalPay"
         class="object-fit-contain d-block mx-auto"
       >
       <h5 class="text-center font-bold text-xl text-aso-secondary">
-        Pago realizado mediante Micrositio Gou
+        Pago realizado mediante Micrositio AvalPay
       </h5>
     </header>
 
     <p class="text-neutral-800 max-w-lg mx-auto text-sm">
-      Parece que has elegido la opción <i>Micrositio Gou</i> para realizar un pago el <b><?= $fechaPago->format("Y-m-d") ?></b> a las <b><?= $fechaPago->format("H:i") ?></b>. Recuerda que con esta opción el pago <b>puede tarde un poco</b> en procesarse.
+      Parece que has elegido la opción <i>Micrositio AvalPay</i> para realizar un pago el <b><?= $fechaPago->format("Y-m-d") ?></b> a las <b><?= $fechaPago->format("H:i") ?></b>. Recuerda que con esta opción el pago <b>puede tarde un poco</b> en procesarse.
     </p>
   </div>
 
