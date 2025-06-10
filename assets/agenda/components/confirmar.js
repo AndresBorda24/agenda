@@ -124,8 +124,10 @@ export default () => ({
         if (Alpine.store("agenda").selectedTipo === "PARTIC") return true;
         if (Alpine.store("agenda").selectedEps === null) return false;
         if (Alpine.store("agenda").selectedTipo === "MED_PREP") return true;
+        if (Alpine.store("agenda").selectedTipo === "SOAT") {
+            return Alpine.store("agenda").files.formula instanceof File;
+        };
 
-        return Alpine.store("agenda").files.formula instanceof File
-            && Alpine.store("agenda").files.auto  instanceof File;
+        return Alpine.store("agenda").files.auto  instanceof File;
     }
 });

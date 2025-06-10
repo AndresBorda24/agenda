@@ -39,7 +39,7 @@
       <label
         for="file-auto"
         :class="['shadow', Boolean(files.auto) && 'filled']"
-        :is-required="required"
+        :is-required="requiredAuth"
       >
         <span>Autorización</span>
         <span
@@ -47,7 +47,7 @@
           x-text="files.auto?.name"
         ></span>
         <input
-          :change="required"
+          :required="requiredAuth"
           id="file-auto"
           type="file"
           @change="onChange($event.target.files[0], 'auto')"

@@ -51,5 +51,9 @@ export default () => ({
 
     get required() {
         return ! ['PARTIC','MED_PREP'].includes(Alpine.store("agenda").selectedTipo);
+    },
+
+    get requiredAuth() {
+        return ! ['PARTIC','MED_PREP', 'SOAT'].includes(Alpine.store("agenda").selectedTipo);
     }
 });
