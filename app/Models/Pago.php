@@ -295,4 +295,65 @@ class Pago
 
         return $pagoId;
     }
+
+    /**
+     * Obtiene el listado de usuarios que tienen un plan comprado y que está
+     * a punto de vencer. Se buscan los que tienen 1, 5, 10 o 20 días para que
+     * se venza el plan.
+     */
+    public function getPagosPorVencer(): array
+    {
+        $stmt = $this->db->pdo->prepare(
+            "SELECT
+                U.nom1 as usuario_nombre,
+                U.ape1 as usuario_apellido,
+                U.email as usuario_email,
+                U.num_histo as usuario_documento,
+                U.telefono as usuario_telefono,
+                DATEDIFF(DATE_ADD(DATE(PG.created_at), INTERVAL PN.vigencia DAY), NOW()) AS dias_para_vencimiento
+            FROM usuarios U
+            LEFT JOIN vista_pagos_usuario AS PG
+                ON U.id = PG.usuario_id
+            LEFT JOIN planes AS PN
+                ON PG.plan_id = PN.id
+            WHERE
+                PG.`status` = :status AND
+                DATE_ADD(DATE(PG.created_at), INTERVAL PN.vigencia DAY) > NOW()
+            HAVING dias_para_vencimiento IN (1, 5, 15, 30)"
+        );
+
+        if ($stmt->execute([ ":status" => \App\Enums\MpStatus::APROVADO->value ])) {
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        }
+
+        return [];
+    }
+
+    /** Obtiene el listado de pagos que ya se encuentran vencidos. */
+    public function getPagosVencidos(): array
+    {
+        $stmt = $this->db->pdo->prepare(strtr(
+            "SELECT
+                U.email as email,
+                U.telefono as telefono,
+                U.nom1 as usuario_nombre,
+                U.ape1 as usuario_apellido,
+                U.num_histo as usuario_documento,
+                DATEDIFF(DATE_ADD(DATE(PG.created_at), INTERVAL PN.vigencia DAY), NOW()) AS dias_vencimiento
+            FROM usuarios U
+            LEFT JOIN ::nombre_vista AS PG
+                ON U.id = PG.usuario_id
+            LEFT JOIN planes AS PN
+                ON PG.plan_id = PN.id
+            WHERE
+                PG.`status` = :status AND
+                DATE_ADD(DATE(PG.created_at), INTERVAL PN.vigencia DAY) < NOW()"
+        , ['::nombre_vista' => self::VIEW]));
+
+        if ($stmt->execute([ ":status" => \App\Enums\MpStatus::APROVADO->value ])) {
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        }
+
+        return [];
+    }
 }
