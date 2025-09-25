@@ -8,7 +8,7 @@ use App\Config;
 use App\DataObjects\NuevaCitaMsg;
 use UltraMsg\WhatsAppApi;
 
-class MessageService
+class MessageSenderService
 {
     public function __construct(
         public readonly WhatsAppApi $whatsapp,

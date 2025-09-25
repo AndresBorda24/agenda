@@ -14,7 +14,7 @@ use App\Enums\MpStatus;
 use App\Models\Order;
 use App\Models\Pago;
 use App\Models\Usuario;
-use App\Services\MessageService;
+use App\Services\MessageSenderService;
 use Psr\Log\LoggerInterface;
 
 class FidelizacionHandler implements GatewayResponseHandler
@@ -24,7 +24,7 @@ class FidelizacionHandler implements GatewayResponseHandler
         private Order $order,
         private Usuario $usuario,
         public readonly Config $config,
-        public readonly MessageService $messageService,
+        public readonly MessageSenderService $messageService,
         private PaymentGatewayInterface $gateway,
         private LoggerInterface $logger
     ) {
@@ -94,7 +94,7 @@ class FidelizacionHandler implements GatewayResponseHandler
 
         $this->messageService->sendMessage(
             $usuario['telefono'],
-            MessageService::msgNewFidelizado($this->config->get('app.url'))
+            MessageSenderService::msgNewFidelizado($this->config->get('app.url'))
         );
     }
 }
