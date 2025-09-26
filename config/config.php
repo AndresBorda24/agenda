@@ -40,5 +40,8 @@ return [
         "instance" => $_ENV["WP_INSTANCE"]
     ],
     "soportes" => __DIR__ . "/../soportes",
-    'logfile' => __DIR__.'/..'.($_ENV['LOG_FILE'] ?? '/log/log.txt')
+    'logfile' => __DIR__.'/..'.($_ENV['LOG_FILE'] ?? '/log/log.txt'),
+    "email" => [
+        "endpoint" => $_ENV["EMAIL_API_ENDPOINT"]
+    ]
 ];

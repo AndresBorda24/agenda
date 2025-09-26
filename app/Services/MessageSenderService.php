@@ -10,18 +10,61 @@ use UltraMsg\WhatsAppApi;
 
 class MessageSenderService
 {
+    private string $emailEndpoint;
     public function __construct(
         public readonly WhatsAppApi $whatsapp,
         public readonly Config $config
     ) {
+        $endpoint = $this->config->get('email.endpoint', null);
+        if (!$endpoint) {
+            throw new \Exception("Email endpoint not loaded");
+        }
+
+        $this->emailEndpoint = $endpoint;
     }
 
-    public function sendMessage(string | int $to, string $message, int $priority = 3): void
+    /**
+     * Envia un mensaje via WhatsApp.
+     */
+    public function sendMessage(string | int $to, string $message, int $priority = 3): self
     {
         if ($this->config->get('app.env') !== 'prod') {
             $to = "3209353216";
         }
         $this->whatsapp->sendChatMessage($to, $message, $priority);
+
+        return $this;
+    }
+
+    /** Pues eso, envia un mensaje por correo electrónico  */
+    public function sendEmail(string $to, string $subject, string $body): self
+    {
+        if ($this->config->get('app.env') !== 'prod') {
+            $to = "anjart24@gmail.com";
+        }
+
+        $data = [
+            "to" => $to,
+            "subject" => $subject,
+            "body" => $body
+        ];
+
+        $ch = curl_init($this->emailEndpoint);
+
+        // Configuración de cURL
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            "Content-Type: application/json",
+            "Accept: application/json"
+        ]);
+
+        curl_exec($ch);
+
+        // Cerrar cURL
+        curl_close($ch);
+        return $this;
     }
 
     public static function msgNewFidelizado(string $pageUrl): string
