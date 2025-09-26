@@ -17,13 +17,23 @@ $c = new \DI\Container(require __DIR__ . "/../config/ContainerBindings.php");
 $app = \DI\Bridge\Slim\Bridge::create($c);
 
 $pagosModel = $c->get(Pago::class);
-$pagosVencidos = $pagosModel->getPagosVencidos();
+$messageTemplates = $c->get(App\MessageTemplates::class);
+$messageSender = $c->get(App\Services\MessageSenderService::class);
 
 // Con esto pretendo evitar el envío del mismo correo al usuario varias veces seguidas.
-$toSend = array_filter($pagosVencidos, function ($pago) {
-    return in_array((int) $pago['dias_vencimiento'], [-1, -15, -30, -60, -100, -150]);
-});
+$toSend = array_filter(
+    $pagosModel->getPagosVencidos(),
+    fn($pago) => in_array((int) $pago['dias_vencimiento'], [-1, -15, -30, -60, -100, -150])
+);
 
 foreach ($toSend as $userInfo) {
-    echo "Enviar Correo a: ". $userInfo['email']. PHP_EOL;
+    $HMTL = $messageTemplates->getTemplate('fidelizacion-vencido.html.php', $userInfo);
+    $TXT = $messageTemplates->getTemplate('fidelizacion-vencido.txt.php', $userInfo);
+
+    $messageSender
+        ->sendMessage($userInfo['telefono'], $TXT)
+        ->sendEmail($userInfo['email'], 'Recordatorio de vencimiento | Fidelización', $HMTL)
+    ;
+
+    echo "Enviando Correo y WhatsApp a: $userInfo[email], $userInfo[telefono]". PHP_EOL;
 }
