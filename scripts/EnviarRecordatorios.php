@@ -23,15 +23,16 @@ $messageSender = $c->get(App\Services\MessageSenderService::class);
 // Con esto pretendo evitar el envío del mismo correo al usuario varias veces seguidas.
 $toSend = array_filter(
     $pagosModel->getPagosVencidos(),
-    fn($pago) => in_array((int) $pago['dias_vencimiento'], [-1, -15, -30, -60, -100, -150])
+    fn($pago) => in_array((int) $pago['dias_vencimiento'], [-15, -30, -45])
 );
 
 foreach ($toSend as $userInfo) {
     $HMTL = $messageTemplates->getTemplate('fidelizacion-vencido.html.php', $userInfo);
     $TXT = $messageTemplates->getTemplate('fidelizacion-vencido.txt.php', $userInfo);
+    $nombre = trim($userInfo['usuario_nombre'] . ' ' . $userInfo['usuario_apellido']);
 
     $messageSender
-        ->sendMessage($userInfo['telefono'], $TXT)
+        ->sendWpMessage($userInfo['telefono'], 'fidelizacion_recordar_vencimiento ', [$nombre])
         ->sendEmail($userInfo['email'], 'Recordatorio de vencimiento | Fidelización', $HMTL)
     ;
 

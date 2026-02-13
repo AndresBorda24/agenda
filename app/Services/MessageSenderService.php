@@ -10,17 +10,26 @@ use UltraMsg\WhatsAppApi;
 
 class MessageSenderService
 {
+    private string $metaEndpoint;
+    private string $metaApiToken;
     private string $emailEndpoint;
+
     public function __construct(
         public readonly WhatsAppApi $whatsapp,
         public readonly Config $config
     ) {
         $endpoint = $this->config->get('email.endpoint', null);
-        if (!$endpoint) {
-            throw new \Exception("Email endpoint not loaded");
-        }
+        $metaToken = $this->config->get('wp.meta_token', null);
+        $metaEndpoint = $this->config->get('wp.meta_endpoint', null);
+
+        if (!$endpoint) throw new \Exception("Email endpoint not loaded");
+        if (!$metaToken) throw new \Exception("Meta token is not valid");
+        if (!$metaEndpoint) throw new \Exception("Meta endpoint not loaded");
+
 
         $this->emailEndpoint = $endpoint;
+        $this->metaApiToken  = $metaToken;
+        $this->metaEndpoint  = $metaEndpoint;
     }
 
     /**
@@ -32,6 +41,39 @@ class MessageSenderService
             $to = "3209353216";
         }
         $this->whatsapp->sendChatMessage($to, $message, $priority);
+
+        return $this;
+    }
+
+    /**
+     * Realiza el envío de mensajes de WhatsApp utilizando el API de META
+     * @param array $params Array con las variables utilizadas por la plantilla
+     *          en el orden correspondiente.
+     */
+    public function sendWpMessage(string|int $to, string $template, array $params = []): self
+    {
+        if ($this->config->get('app.env') !== 'prod') {
+            $to = "3209353216";
+        }
+
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => $this->metaEndpoint,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "POST",
+            CURLOPT_POSTFIELDS => json_encode($this->buildWpTemplate($to, $template, $params)),
+            CURLOPT_HTTPHEADER => [
+                "Authorization: Bearer " . $this->metaApiToken,
+                "Content-Type: application/json"
+            ],
+        ]);
+
+        $response = curl_exec($curl);
+        $err = curl_error($curl);
 
         return $this;
     }
@@ -62,8 +104,6 @@ class MessageSenderService
 
         curl_exec($ch);
 
-        // Cerrar cURL
-        curl_close($ch);
         return $this;
     }
 
@@ -106,5 +146,29 @@ class MessageSenderService
 
         Por favor, espera la confirmación de tu cita por parte de nuestro personal. ¡Gracias por confiar en nosotros! 🏥💙✌
         EOF;
+    }
+
+
+    private function buildWpTemplate(string|int $to, string $template, array $params = []): array
+    {
+        $variables = array_map(fn($value) => [
+            "type" => "text", "text" => $value
+        ], array_values($params));
+
+        return [
+            "messaging_product" => "whatsapp",
+            "to" => "57" . $to,
+            "type" => "template",
+            "template" => [
+                "name" => $template,
+                "language" => [ "code" => "es_CO" ],
+                "components" => [
+                    [
+                        "type" => "body",
+                        "parameters" => $variables
+                    ]
+                ]
+            ]
+        ];
     }
 }

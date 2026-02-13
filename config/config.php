@@ -37,7 +37,9 @@ return [
     ],
     "wp" => [
         "token" => $_ENV["WP_TOKEN"],
-        "instance" => $_ENV["WP_INSTANCE"]
+        "instance" => $_ENV["WP_INSTANCE"],
+        "meta_endpoint" => $_ENV['WP_META_ENDPOINT'],
+        "meta_token" => $_ENV['WP_META_TOKEN']
     ],
     "soportes" => __DIR__ . "/../soportes",
     'logfile' => __DIR__.'/..'.($_ENV['LOG_FILE'] ?? '/log/log.txt'),
