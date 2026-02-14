@@ -15,6 +15,7 @@ use App\Controllers\Validation\UpdateUserValidation;
 use App\Controllers\Validation\ResetPasswdValidation;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Controllers\Validation\Exceptions\FormValidationException;
+use App\Services\MessageSenderService;
 use Slim\Routing\RouteContext;
 
 use function App\responseJSON;
@@ -23,7 +24,7 @@ class UsuarioController
 {
     public function __construct(
         private Usuario $usuario,
-        private WhatsAppApi $wp
+        private MessageSenderService $msgService
     ) {}
 
     public function registro(
@@ -151,13 +152,22 @@ class UsuarioController
                 "documento" => ["Documento no registrado."]
             ]);
 
-            $cod = $passwd->create($user->id);
-
-            $this->wp->sendChatMessage($user->telefono,
-                "Este es tu código para restablecer tu contraseña:"
-                . "\n\n*$cod*\n\n"
-                . "Recuerda que el código expira pronto..."
-            , 2);
+            $cod = (string) $passwd->create($user->id);
+            $this->msgService->sendWpMessage($user->telefono, 'fidelizacion_cod_pass',
+                params: [$cod],
+                components: [
+                    [
+                        "type" => "button",
+                        "sub_type" => "url",
+                        "index" => "0",
+                        "parameters" => [
+                            [
+                                "type" => "text",
+                                "text" => $cod
+                            ]
+                        ]
+                    ]
+            ]);
 
             return responseJSON($response, [
                 "doc" => $user->documento,
@@ -184,8 +194,7 @@ class UsuarioController
         Response $response,
         PasswordReset $passwd,
         ResetPasswdValidation $validation
-    ): Response
-    {
+    ): Response {
         try {
             $data = $request->getParsedBody();
             $user = $this->usuario->get(@$data["doc"] ?? "", "num_histo");

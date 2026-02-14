@@ -92,9 +92,9 @@ class FidelizacionHandler implements GatewayResponseHandler
     {
         $usuario = $this->usuario->basic($order->userId);
 
-        $this->messageService->sendMessage(
+        $this->messageService->sendWpMessage(
             $usuario['telefono'],
-            MessageSenderService::msgNewFidelizado($this->config->get('app.url'))
+            'fidelizacion_nuevo_usuario'
         );
     }
 }

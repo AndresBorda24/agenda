@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Config;
 use App\DataObjects\NuevaCitaMsg;
+use Psr\Log\LoggerInterface;
 use UltraMsg\WhatsAppApi;
 
 class MessageSenderService
@@ -15,6 +16,7 @@ class MessageSenderService
     private string $emailEndpoint;
 
     public function __construct(
+        public readonly LoggerInterface $logger,
         public readonly WhatsAppApi $whatsapp,
         public readonly Config $config
     ) {
@@ -49,9 +51,15 @@ class MessageSenderService
      * Realiza el envío de mensajes de WhatsApp utilizando el API de META
      * @param array $params Array con las variables utilizadas por la plantilla
      *          en el orden correspondiente.
+     * @param array $components Componentes extra par el mensaje. Por ejemplo, el
+     *          boton de copiar código en mensaje de recuperación.
      */
-    public function sendWpMessage(string|int $to, string $template, array $params = []): self
-    {
+    public function sendWpMessage(
+        string|int $to,
+        string $template,
+        array $params = [],
+        array $components = []
+    ): self {
         if ($this->config->get('app.env') !== 'prod') {
             $to = "3209353216";
         }
@@ -65,7 +73,7 @@ class MessageSenderService
             CURLOPT_MAXREDIRS => 10,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => "POST",
-            CURLOPT_POSTFIELDS => json_encode($this->buildWpTemplate($to, $template, $params)),
+            CURLOPT_POSTFIELDS => json_encode($this->buildWpTemplate($to, $template, $params, $components)),
             CURLOPT_HTTPHEADER => [
                 "Authorization: Bearer " . $this->metaApiToken,
                 "Content-Type: application/json"
@@ -73,7 +81,10 @@ class MessageSenderService
         ]);
 
         $response = curl_exec($curl);
-        $err = curl_error($curl);
+
+        if ($this->config->get('app.env') !== 'prod') {
+            $this->logger->info("Mensaje Whatsapp", json_decode($response, true));
+        }
 
         return $this;
     }
@@ -149,11 +160,26 @@ class MessageSenderService
     }
 
 
-    private function buildWpTemplate(string|int $to, string $template, array $params = []): array
-    {
+    private function buildWpTemplate(
+        string|int $to,
+        string $template,
+        array $params = [],
+        array $components = []
+    ): array {
         $variables = array_map(fn($value) => [
             "type" => "text", "text" => $value
         ], array_values($params));
+
+        $bodyComponents = [
+            [
+                "type" => "body",
+                "parameters" => $variables
+            ]
+        ];
+
+        foreach ($components as $c) {
+            $bodyComponents[] = $c;
+        }
 
         return [
             "messaging_product" => "whatsapp",
@@ -162,13 +188,7 @@ class MessageSenderService
             "template" => [
                 "name" => $template,
                 "language" => [ "code" => "es_CO" ],
-                "components" => [
-                    [
-                        "type" => "body",
-                        "parameters" => $variables
-                    ]
-                ]
-            ]
+                "components" => $bodyComponents            ]
         ];
     }
 }
