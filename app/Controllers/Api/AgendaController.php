@@ -8,7 +8,7 @@ use function App\responseJSON;
 use Medoo\Medoo;
 use App\Contracts\UserInterface;
 use App\DataObjects\NuevaCitaMsg;
-use App\Services\MessageService;
+use App\Services\MessageSenderService;
 use App\User;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -16,7 +16,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 class AgendaController {
     public function __construct(
         private Medoo $db,
-        private MessageService $messageService
+        private MessageSenderService $messageService
     ) {}
 
     public function save(Request $request, Response $response, UserInterface $user): Response

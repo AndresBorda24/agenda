@@ -57,7 +57,7 @@ $api($app);
 */
 $errorMiddleware = ($config->get("app.env") === "prod")
     ? $app->addErrorMiddleware(false, true, false, $logger)
-    : $app->addErrorMiddleware(true, true, false, $logger);
+    : $app->addErrorMiddleware(true, true, true, $logger);
 
 $errorHandler = $errorMiddleware->getDefaultErrorHandler();
 $errorHandler->registerErrorRenderer("text/html", HtmlErrorRenderer::class);

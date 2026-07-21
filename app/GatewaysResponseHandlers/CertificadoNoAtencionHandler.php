@@ -16,7 +16,7 @@ use App\Models\Order;
 use App\Models\Pago;
 use App\Models\Usuario;
 use App\Services\FileHelperService;
-use App\Services\MessageService;
+use App\Services\MessageSenderService;
 use Psr\Log\LoggerInterface;
 use WpOrg\Requests\Requests;
 
@@ -28,7 +28,7 @@ class CertificadoNoAtencionHandler implements GatewayResponseHandler
         private Files $files,
         private Config $config,
         private Usuario $usuario,
-        public readonly MessageService $messageService,
+        public readonly MessageSenderService $messageService,
         private PaymentGatewayInterface $gateway,
         private LoggerInterface $logger
     ) {
@@ -100,7 +100,7 @@ class CertificadoNoAtencionHandler implements GatewayResponseHandler
 
         $this->messageService->sendMessage(
             $usuario['telefono'],
-            MessageService::msgCertificasdoNoAtencion($usuario['email'])
+            MessageSenderService::msgCertificasdoNoAtencion($usuario['email'])
         );
     }
 
@@ -179,7 +179,7 @@ class CertificadoNoAtencionHandler implements GatewayResponseHandler
     {
         $this->messageService->sendMessage(
             '3209353216',
-            MessageService::msgCertificasdoNoAtencionError($order->id)
+            MessageSenderService::msgCertificasdoNoAtencionError($order->id)
         );
     }
 }

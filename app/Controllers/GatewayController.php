@@ -8,7 +8,7 @@ use App\Contracts\PaymentGatewayInterface;
 use App\DataObjects\GatewayReturnData;
 use App\Models\Order;
 use App\Services\GetOrderHandlerService;
-use App\Services\MessageService;
+use App\Services\MessageSenderService;
 use App\User;
 use App\Views;
 use function App\responseJSON;
@@ -26,7 +26,7 @@ class GatewayController
         private ContainerInterface $container,
         private GetOrderHandlerService $getOrderHandlerService,
         private PaymentGatewayInterface $gateway,
-        private MessageService $messageService
+        private MessageSenderService $messageService
     ) {}
 
     public function returnView(Response $response, User $user, string $data): Response

@@ -4,7 +4,7 @@ declare(strict_types=1);
 use App\DataObjects\GatewayReturnData;
 use App\Models\Order;
 use App\Services\GetOrderHandlerService;
-use App\Services\MessageService;
+use App\Services\MessageSenderService;
 
 require __DIR__ . "/../vendor/autoload.php";
 
@@ -22,7 +22,7 @@ $c = new \DI\Container(require __DIR__ . "/../config/ContainerBindings.php");
 $app = \DI\Bridge\Slim\Bridge::create($c);
 
 $orderModel = $c->get(Order::class);
-$messageService = $c->get(MessageService::class);
+$messageService = $c->get(MessageSenderService::class);
 $orderHandlerService = $c->get(GetOrderHandlerService::class);
 
 $orders = $orderModel->getPendientes();
